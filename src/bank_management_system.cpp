@@ -237,6 +237,10 @@ void User::modifypasswd() {
                 slowPrint("\033[1;91mError: Password should not contain spaces.\033[0m\n");
                 continue;
             }
+            if (password.find(',') != string::npos) {
+                slowPrint("\033[1;91mError: Password should not contain commas.\033[0m\n");
+                continue;
+            }
             if (!hasDigit) {
                 slowPrint("\033[1;91mError: Must include at least 1 digit (1-9)!\033[0m\n");
                 continue;
@@ -320,6 +324,11 @@ User Create_account() {
                     }
                 }
             }
+        }
+
+        // Commas would corrupt Accounts.csv (comma-separated), so reject them too.
+        if (Name.find(',') != string::npos) {
+            hasSpecial = true;
         }
 
         if (hasDigit) {
@@ -414,6 +423,11 @@ User Create_account() {
         }
         if (has_error) continue;
 
+        if (user_name.find(',') != string::npos) {
+            slowPrint("\033[1;91mError: Username should not contain commas.\033[0m\n");
+            continue;
+        }
+
         slowPrint("\033[1;92mUsername accepted!\033[0m\n");
         break;
     } while (true);
@@ -462,6 +476,10 @@ User Create_account() {
 
         if (hasSpace) {
             slowPrint("\033[1;91mError: Password should not contain spaces.\033[0m\n");
+            continue;
+        }
+        if (password.find(',') != string::npos) {
+            slowPrint("\033[1;91mError: Password should not contain commas.\033[0m\n");
             continue;
         }
         if (!hasDigit) {
