@@ -17,6 +17,15 @@ void slowPrint(const string& text, int delay = 43000) {
     }
 }
 
+// Exit cleanly when standard input is closed (Ctrl-D or end of piped input).
+// Without this, the input-retry loops below spin forever printing errors.
+void exitIfInputClosed() {
+    if (cin.fail() && cin.eof()) {
+        cout << "\033[0m\nInput closed. Exiting.\n";
+        exit(0);
+    }
+}
+
 class User {
 private:
     string name;
@@ -179,11 +188,13 @@ void User::modifypasswd() {
     slowPrint("\033[1;97mEnter old Password: \033[1;93m");
     cin.ignore();
     getline(cin, password);
+    exitIfInputClosed();
 
     if (passwd == password) {
         do {
             slowPrint("\033[1;97mCreate new Password (must be at least 8 characters and contain 1 uppercase, 1 lowercase, 1 digit, and 1 special character): \033[1;93m");
             getline(cin, password);
+            exitIfInputClosed();
 
             bool hasUpper = false;
             bool hasLower = false;
@@ -250,6 +261,7 @@ void User::modifypasswd() {
             string temp_passwd;
             slowPrint("\033[1;97mRetype password to confirm: \033[1;93m");
             getline(cin, temp_passwd);
+            exitIfInputClosed();
             if (temp_passwd == password) {
                 passwd = password;
                 slowPrint("\033[1;92mPassword updated successfully!\033[0m\n");
@@ -280,6 +292,7 @@ User Create_account() {
     do {
         slowPrint("\n\033[1;97mEnter Name: \033[1;93m");
         getline(cin, Name);
+        exitIfInputClosed();
 
         if (Name.empty() || !(Name[0] >= 'A' && Name[0] <= 'Z')) {
             slowPrint("\033[1;91mError: First letter must be capital.\033[0m\n");
@@ -325,6 +338,7 @@ User Create_account() {
     do {
         slowPrint("\033[1;97mEnter CNIC-number (format XXXXX-XXXXXXX-X): \033[1;93m");
         getline(cin, CNIC);
+        exitIfInputClosed();
 
         if (CNIC.length() != 15 || CNIC[5] != '-' || CNIC[13] != '-') {
             slowPrint("\033[1;91mIncorrect CNIC format.\033[1;93m\n");
@@ -360,6 +374,7 @@ User Create_account() {
     do {
         slowPrint("\033[1;97mCreate unique Username (must be at least 6 characters, no uppercase, and no space): \033[1;93m");
         getline(cin, user_name);
+        exitIfInputClosed();
 
         bool unique_username = true;
         for (const string& name : User::USER_NAME) {
@@ -406,6 +421,7 @@ User Create_account() {
     do {
         slowPrint("\033[1;97mCreate Password (must be at least 8 characters and contain 1 uppercase, 1 lowercase, 1 digit, and 1 special character): \033[1;93m");
         getline(cin, password);
+        exitIfInputClosed();
 
         bool hasUpper = false;
         bool hasLower = false;
@@ -476,6 +492,7 @@ User Create_account() {
             cin >> initial_amount;
 
             if (cin.fail()) {
+                exitIfInputClosed();
                 cin.clear();
                 cin.ignore(1000, '\n');
                 slowPrint("\033[1;91mInvalid input.\033[0m\n");
@@ -882,6 +899,7 @@ int main() {
             cin >> choice;
 
             if (cin.fail()) {
+                exitIfInputClosed();
                 cin.clear();
                 cin.ignore(1000, '\n');
                 slowPrint("\033[1;91mInvalid input.\033[0m\n");
@@ -906,9 +924,11 @@ int main() {
 
             slowPrint("\n\033[1;97mEnter Username: \033[1;93m");
             getline(cin, entered_username);
+            exitIfInputClosed();
 
             slowPrint("\033[1;97mEnter Password: \033[1;93m");
             getline(cin, entered_passwd);
+            exitIfInputClosed();
 
             User* login_user = verify_login(entered_username, entered_passwd, Accounts);
             if (login_user != nullptr) {
@@ -928,6 +948,7 @@ int main() {
                         cin >> choice_2;
 
                         if (cin.fail()) {
+                            exitIfInputClosed();
                             cin.clear();
                             cin.ignore(1000, '\n');
                             slowPrint("\033[1;91mInvalid input.\033[0m\n");
@@ -963,6 +984,7 @@ int main() {
                             cin >> amount;
 
                             if (cin.fail()) {
+                                exitIfInputClosed();
                                 cin.clear();
                                 cin.ignore(1000, '\n');
                                 slowPrint("\033[1;91mInvalid input.\033[0m\n");
@@ -999,6 +1021,7 @@ int main() {
                             cin >> amount;
 
                             if (cin.fail()) {
+                                exitIfInputClosed();
                                 cin.clear();
                                 cin.ignore(1000, '\n');
                                 slowPrint("\033[1;91mInvalid input.\033[0m\n");
@@ -1037,6 +1060,7 @@ int main() {
                             cin >> accountId;
 
                             if (cin.fail()) {
+                                exitIfInputClosed();
                                 cin.clear();
                                 cin.ignore(1000, '\n');
                                 slowPrint("\033[1;91mInvalid input.\033[0m\n");
@@ -1092,6 +1116,7 @@ int main() {
                                 cin >> input;
 
                                 if (cin.fail()) {
+                                    exitIfInputClosed();
                                     cin.clear();
                                     cin.ignore(1000, '\n');
                                     slowPrint("\033[1;91mInvalid input.\033[0m\n");
@@ -1109,6 +1134,7 @@ int main() {
                                 cin >> amount;
 
                                 if (cin.fail()) {
+                                    exitIfInputClosed();
                                     cin.clear();
                                     cin.ignore(1000, '\n');
                                     slowPrint("\033[1;91mInvalid input.\033[0m\n");
