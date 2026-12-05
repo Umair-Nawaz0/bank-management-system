@@ -735,6 +735,9 @@ void saveAccount_details(const vector<User>& Accounts) {
     ofstream file("Accounts.csv");
     if (file.is_open()) {
         file << "Name,Cnic,Username,Password,Account-Number,Balance" << endl;
+        // Write balances in fixed notation; the default stream format keeps only
+        // 6 significant digits (e.g. 1.25957e+06), silently losing money on reload.
+        file << fixed << setprecision(2);
         for (size_t i = 0; i < Accounts.size(); i++) {
             file << Accounts[i].name << ","
                  << Accounts[i].cnic << ","
@@ -792,6 +795,7 @@ void saveTransactions_History(const string user_name, const string type, const d
 
     if (file.is_open()) {
         cout << endl;
+        file << fixed << setprecision(2);
         if (type == "Deposit") {
             file << "\033[1;96m-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------" << endl << endl;
             file << "\t\t\t\t\t\t\t\033[1;94m=================================================" << endl;
@@ -830,6 +834,7 @@ void saveRecived_History(const string username, const string sender_name, const 
 
     if (file.is_open()) {
         cout << endl;
+        file << fixed << setprecision(2);
         file << "\033[1;96m-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------" << endl << endl;
         file << "\t\t\t\t\t\t\t\033[1;94m=================================================" << endl;
         file << "\t\t\t\t\t\t\t\033[1;97m   New Balance: \033[1;93mPKR " << final_balance << endl;
