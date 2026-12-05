@@ -85,7 +85,12 @@ public:
             getline(ss, id, ',');
 
             if (!id.empty()) {
-                ids.push_back(stoi(id));
+                // Skip malformed rows instead of crashing on startup.
+                try {
+                    ids.push_back(stoi(id));
+                } catch (const exception&) {
+                    cerr << "Warning: skipping invalid account ID in Account_Ids.csv: " << id << endl;
+                }
             }
         }
         file.close();
@@ -792,6 +797,7 @@ vector<User> loadAccount_details() {
 
     string line;
     getline(file, line);
+    bool has_malformed_rows = false;
 
     while (getline(file, line)) {
         if (!line.empty() && line.back() == '\r') line.pop_back();
@@ -815,11 +821,27 @@ vector<User> loadAccount_details() {
         user.username = Username;
         user.passwd = Passwd;
         user.account_number = Account_Number;
-        user.balance = stod(Balance);
+        // A malformed row (e.g. extra commas) must not crash the whole program.
+        try {
+            user.balance = stod(Balance);
+        } catch (const exception&) {
+            cerr << "Warning: skipping malformed row in Accounts.csv for user: " << Username << endl;
+            has_malformed_rows = true;
+            continue;
+        }
 
         Accounts.push_back(user);
     }
     file.close();
+
+    // Accounts.csv is rewritten on the next save, which would drop skipped
+    // rows; keep a copy of the original so they can be repaired by hand.
+    if (has_malformed_rows) {
+        ifstream src("Accounts.csv", ios::binary);
+        ofstream dst("Accounts.csv.bak", ios::binary);
+        dst << src.rdbuf();
+        cerr << "Warning: original file backed up to Accounts.csv.bak" << endl;
+    }
     return Accounts;
 }
 

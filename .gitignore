@@ -22,3 +22,6 @@ cmake-build-*/
 # OS artifacts
 .DS_Store
 Thumbs.db
+
+# Backup written when Accounts.csv contains malformed rows
+Accounts.csv.bak
